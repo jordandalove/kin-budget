@@ -5,17 +5,26 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl      = env("DIRECT_DATABASE_URL")
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  passwordHash String
-  name         String?
-  createdAt    DateTime      @default(now())
-  categories   Category[]
-  transactions Transaction[]
-  budgets      Budget[]
+  id              String        @id @default(cuid())
+  email           String        @unique
+  passwordHash    String
+  name            String?
+  createdAt       DateTime      @default(now())
+  // Budget cycle preferences
+  weekStartDay    Int           @default(1) // 0=Sun ... 6=Sat
+  cycleKind       CycleKind     @default(MONTHLY)
+  cycleAnchorDate DateTime?
+  // Two-factor
+  otpEnabled      Boolean       @default(false)
+  categories      Category[]
+  transactions    Transaction[]
+  budgets         Budget[]
+  scheduled       Scheduled[]
+  otpCodes        OtpCode[]
 }
 
 model Category {
@@ -28,6 +37,7 @@ model Category {
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   transactions Transaction[]
   budgets      Budget[]
+  scheduled    Scheduled[]
 
   @@unique([userId, name])
   @@index([userId])
@@ -49,19 +59,64 @@ model Transaction {
 }
 
 model Budget {
-  id         String   @id @default(cuid())
+  id         String      @id @default(cuid())
   userId     String
   categoryId String
-  amount     Decimal  @db.Decimal(12, 2)
+  amount     Decimal     @db.Decimal(12, 2)
+  // `month` is the period-start date: first-of-month for MONTHLY budgets,
+  // week-start for WEEKLY budgets. Name kept from the original monthly-only
+  // model for migration ease.
   month      DateTime
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category   Category @relation(fields: [categoryId], references: [id])
+  scope      BudgetScope @default(MONTHLY)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category    @relation(fields: [categoryId], references: [id])
 
-  @@unique([userId, categoryId, month])
-  @@index([userId, month])
+  @@unique([userId, categoryId, month, scope])
+  @@index([userId, month, scope])
+}
+
+model Scheduled {
+  id          String   @id @default(cuid())
+  userId      String
+  categoryId  String
+  amount      Decimal  @db.Decimal(12, 2)
+  type        TxType
+  dueDate     DateTime
+  description String?
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  @@index([userId, dueDate])
 }
 
 enum TxType {
   INCOME
   EXPENSE
+}
+
+model OtpCode {
+  id           String   @id @default(cuid())
+  userId       String
+  codeHash     String
+  sessionToken String   @unique
+  expiresAt    DateTime
+  usedAt       DateTime?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+enum CycleKind {
+  WEEKLY
+  BIWEEKLY
+  SEMIMONTHLY
+  MONTHLY
+}
+
+enum BudgetScope {
+  MONTHLY
+  WEEKLY
 }

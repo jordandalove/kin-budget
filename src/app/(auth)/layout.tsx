@@ -1,10 +1,21 @@
+import { KinLogo } from "@/components/kin-logo";
+
 export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="mb-8 flex flex-col items-center gap-2">
+        <KinLogo variant="icon" size={56} />
+        <h1 className="font-display text-3xl font-medium tracking-tight text-foreground">
+          Kin
+        </h1>
+        <p className="font-display text-sm italic text-foreground/60">
+          Money, made for your people.
+        </p>
+      </div>
       <div className="w-full max-w-sm">{children}</div>
     </div>
   );

@@ -1,26 +1,105 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Kin palette — constants, do not flip */
+  --color-terracotta: #c85a3c;
+  --color-clay: #e8a07a;
+  --color-sage: #8ba583;
+  --color-moss: #556b48;
+  --color-butter: #f5e6c8;
+  --color-cream: #fbf4e8;
+  --color-warm: #f7ebd9;
+  --color-ink: #2a1f18;
+
+  /* Semantic tokens — theme-aware (light defaults below, dark overrides further down) */
+  --color-background: #fbf4e8; /* page bg (cream) */
+  --color-surface: #ffffff; /* cards, sidebar */
+  --color-foreground: #2a1f18; /* text (ink) */
+  --color-input: #faf0dc; /* form field bg */
+  --color-hover: #f5e6c8; /* row hover highlight (butter) */
+  --color-border: rgba(42, 31, 24, 0.12);
+
+  /* Typography */
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fraunces);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html.dark {
+  color-scheme: dark;
+  --color-background: #13100c;
+  --color-surface: #1f1812;
+  --color-foreground: #f5e6c8;
+  --color-input: #241e16;
+  --color-hover: #2a1f18;
+  --color-border: rgba(245, 230, 200, 0.12);
+}
+
+@utility bg-chevron {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%232a1f18'><path fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 011.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z' clip-rule='evenodd'/></svg>");
+}
+
+html.dark .bg-chevron {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23f5e6c8'><path fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 011.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z' clip-rule='evenodd'/></svg>");
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  background-image:
+    radial-gradient(ellipse 800px 500px at 20% 10%, rgba(245, 230, 200, 0.6), transparent),
+    radial-gradient(ellipse 600px 400px at 80% 80%, rgba(232, 160, 122, 0.15), transparent);
+  background-attachment: fixed;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+html.dark body {
+  background-image:
+    radial-gradient(ellipse 900px 500px at 20% 10%, rgba(200, 90, 60, 0.12), transparent),
+    radial-gradient(ellipse 600px 400px at 80% 80%, rgba(139, 165, 131, 0.08), transparent);
+}
+
+/* ============================================================
+   Theme toggle — View Transitions reveal
+   Circular clip-path expanding from the click point. Kevin
+   Powell-style smooth theme swap.
+   ============================================================ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: kin-reveal 520ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes kin-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 50%));
+  }
+  to {
+    clip-path: circle(
+      var(--reveal-r, 150vmax) at var(--reveal-x, 50%) var(--reveal-y, 50%)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
+    animation: none;
+  }
 }

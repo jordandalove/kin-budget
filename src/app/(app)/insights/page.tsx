@@ -1,8 +1,10 @@
 export default function InsightsPage() {
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-semibold">Insights</h1>
-      <p className="text-sm text-zinc-500">Coming in Phase 5.</p>
+      <h1 className="font-display mb-1 text-4xl font-medium tracking-tight text-foreground">
+        Insights
+      </h1>
+      <p className="text-sm text-foreground/60">Coming in Phase 5.</p>
     </div>
   );
 }
